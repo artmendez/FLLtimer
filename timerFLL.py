@@ -56,13 +56,18 @@ class GameTimerApp:
 
         # Top-left: logo-prepatec.png
         self.top_left_label = tk.Label(root, bg="white")
-        self.top_left_label.grid(row=0, column=0, sticky="nw", padx=20, pady=20)
-        self.load_image_to_label("logo-prepatec.png", self.top_left_label, max_width=200)
+        self.top_left_label.grid(row=0, column=0, sticky="nw", padx=10, pady=10)
+        self.load_image_to_label("logo-prepatec.png", self.top_left_label, max_width=250)
+
+        # Top-right: fll_unearthed_1240x860.jpg
+        self.top_right_label = tk.Label(root, bg="white")
+        self.top_right_label.grid(row=0, column=2, sticky="ne", padx=20, pady=20)
+        self.load_image_to_label("fll_unearthed_1240x860.jpg", self.top_right_label, max_width=250)
 
         # Lower-left: Logotipo-FRX.jpg
         self.lower_left_label = tk.Label(root, bg="white")
         self.lower_left_label.grid(row=1, column=0, sticky="sw", padx=20, pady=20)
-        self.load_image_to_label("Logotipo-FRX.jpg", self.lower_left_label, max_width=200)
+        self.load_image_to_label("Logotipo-FRX.jpg", self.lower_left_label, max_width=250)
 
         # Center: Timer Display and Buttons
         center_frame = tk.Frame(root, bg="white")
@@ -102,10 +107,10 @@ class GameTimerApp:
         )
         self.btn_match.pack(side=tk.LEFT, padx=30)
 
-        # Lower-right: FLL-RGB_Challenge-horiz-stacked-full-color.png
+        # Lower-right: FLL-RGB_Challenge-horiz-stacked-full-color.jpg
         self.lower_right_label = tk.Label(root, bg="white")
         self.lower_right_label.grid(row=1, column=2, sticky="se", padx=20, pady=20)
-        self.load_image_to_label("FLL-RGB_Challenge-horiz-stacked-full-color.png", self.lower_right_label, max_width=300)
+        self.load_image_to_label("FLL-RGB_Challenge-horiz-stacked-full-color.jpg", self.lower_right_label, max_width=350)
 
     def load_image_to_label(self, filename, label_widget, max_width=200):
         """Loads and resizes an image to fit a label."""
