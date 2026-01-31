@@ -1,3 +1,17 @@
+#FLL Match Timer Application
+#This application provides a timer for FLL matches with setup and match modes.
+#It features a 1-minute setup timer and a 2-minute 30-second match timer with a pre-match countdown.
+#The timer display changes color based on the mode and time remaining.
+#Requires: Python 3.x, tkinter, Pillow (PIL)
+# /A. Mendez, Jan 2026 version. mendez@tec.mx
+
+#Controls Summary
+#Start Setup / Start Match: Starts the timer. If paused (and in the correct mode), it Resumes.
+#ESC (1st press): Pauses the timer.
+#ESC (2nd press): Resets the timer to 00:00.
+#
+#Q: Quits the fullscreen application.
+
 import tkinter as tk
 from tkinter import messagebox
 from PIL import Image, ImageTk
