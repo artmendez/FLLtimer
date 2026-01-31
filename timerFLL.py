@@ -57,7 +57,7 @@ class GameTimerApp:
         # Top-left: logo-prepatec.png
         self.top_left_label = tk.Label(root, bg="white")
         self.top_left_label.grid(row=0, column=0, sticky="nw", padx=10, pady=10)
-        self.load_image_to_label("logo-prepatec.png", self.top_left_label, max_width=250)
+        self.load_image_to_label("logo-prepatec.png", self.top_left_label, max_width=350)
 
         # Top-right: fll_unearthed_1240x860.jpg
         self.top_right_label = tk.Label(root, bg="white")
