@@ -2,7 +2,7 @@
 #This application provides a timer for FLL matches with setup and match modes.
 #It features a 1-minute setup timer and a 2-minute 30-second match timer with a pre-match countdown.
 #The timer display changes color based on the mode and time remaining.
-#Requires: Python 3.x, tkinter, Pillow (PIL)
+#Requires: Python 3.x, tkinter, Pillow (PIL), winsound (Windows only)
 # /A. Mendez, Jan 2026 version. mendez@tec.mx
 
 #Controls Summary
@@ -16,6 +16,10 @@ import tkinter as tk
 from tkinter import messagebox
 from PIL import Image, ImageTk
 import os
+try:
+    import winsound
+except Exception:
+    winsound = None
 
 class GameTimerApp:
     def __init__(self, root):
@@ -32,45 +36,55 @@ class GameTimerApp:
         self.is_paused = False    
         self.current_mode = None  # "SETUP" or "MATCH"
         self.timer_id = None      
+        # Fonts for normal display and countdown
+        self.default_font = ("Helvetica", 200, "bold")
+        self.countdown_font = ("Helvetica", 350, "bold")
+        # Sound flags
+        self.warning_played = False
 
         # --- Key Bindings ---
         self.root.bind('<Escape>', self.handle_escape)
         self.root.bind('q', self.quit_app) # 'q' to close the app
 
-        # --- UI Layout ---
+        # --- UI Layout using Grid ---
+        # Create main grid container
+        self.root.grid_rowconfigure(0, weight=1)
+        self.root.grid_rowconfigure(1, weight=1)
+        self.root.grid_columnconfigure(0, weight=1)
+        self.root.grid_columnconfigure(1, weight=1)
+        self.root.grid_columnconfigure(2, weight=1)
 
-        # 1. Top Section (Image container)
-        top_frame = tk.Frame(root, bg="white")
-        top_frame.pack(side=tk.TOP, fill=tk.X, padx=20, pady=20)
+        # Top-left: logo-prepatec.png
+        self.top_left_label = tk.Label(root, bg="white")
+        self.top_left_label.grid(row=0, column=0, sticky="nw", padx=20, pady=20)
+        self.load_image_to_label("logo-prepatec.png", self.top_left_label, max_width=200)
 
-        # Image Handling
-        self.image_label = tk.Label(top_frame, bg="white")
-        self.image_label.pack(side=tk.RIGHT)
-        self.load_image()
+        # Lower-left: Logotipo-FRX.jpg
+        self.lower_left_label = tk.Label(root, bg="white")
+        self.lower_left_label.grid(row=1, column=0, sticky="sw", padx=20, pady=20)
+        self.load_image_to_label("Logotipo-FRX.jpg", self.lower_left_label, max_width=200)
 
-        # 2. Middle Section (The Timer Display)
-        # Using a frame to center the label perfectly
+        # Center: Timer Display and Buttons
         center_frame = tk.Frame(root, bg="white")
-        center_frame.pack(expand=True)
-        
+        center_frame.grid(row=0, column=1, rowspan=2, sticky="nsew")
+
         self.display_label = tk.Label(
-            center_frame, 
-            text="00:00", 
-            font=("Helvetica", 200, "bold"), # Increased font for fullscreen
-            bg="white", 
+            center_frame,
+            text="00:00",
+            font=self.default_font,
+            bg="white",
             fg="black"
         )
-        self.display_label.pack()
+        self.display_label.pack(expand=True)
 
-        # 3. Bottom Section (Buttons)
-        button_frame = tk.Frame(root, bg="white")
-        button_frame.pack(side=tk.BOTTOM, pady=80)
+        button_frame = tk.Frame(center_frame, bg="white")
+        button_frame.pack(side=tk.BOTTOM, pady=40)
 
         self.btn_setup = tk.Button(
-            button_frame, 
-            text="START SETUP (1:00)", 
+            button_frame,
+            text="START SETUP",
             font=("Arial", 20, "bold"),
-            bg="#ddd", 
+            bg="#ddd",
             command=self.handle_setup_btn,
             width=20,
             height=2
@@ -78,15 +92,20 @@ class GameTimerApp:
         self.btn_setup.pack(side=tk.LEFT, padx=30)
 
         self.btn_match = tk.Button(
-            button_frame, 
-            text="START MATCH (2:30)", 
+            button_frame,
+            text="START MATCH",
             font=("Arial", 20, "bold"),
-            bg="#ddd", 
+            bg="#ddd",
             command=self.handle_match_btn,
             width=20,
             height=2
         )
         self.btn_match.pack(side=tk.LEFT, padx=30)
+
+        # Lower-right: FLL-RGB_Challenge-horiz-stacked-full-color.png
+        self.lower_right_label = tk.Label(root, bg="white")
+        self.lower_right_label.grid(row=1, column=2, sticky="se", padx=20, pady=20)
+        self.load_image_to_label("FLL-RGB_Challenge-horiz-stacked-full-color.png", self.lower_right_label, max_width=300)
 
     def load_image(self):
         """Loads and resizes the image."""
@@ -107,6 +126,17 @@ class GameTimerApp:
         else:
             self.image_label.config(text="[Image Not Found]", fg="grey")
 
+    def play_sound(self, filename):
+        """Plays a wav file asynchronously if available."""
+        try:
+            if winsound:
+                winsound.PlaySound(filename, winsound.SND_FILENAME | winsound.SND_ASYNC)
+            else:
+                # winsound not available (non-Windows), silently skip
+                print(f"Sound requested: {filename}")
+        except Exception as e:
+            print(f"Sound error for {filename}: {e}")
+
     def quit_app(self, event=None):
         self.root.destroy()
 
@@ -117,15 +147,23 @@ class GameTimerApp:
             if self.timer_id:
                 self.root.after_cancel(self.timer_id)
                 self.timer_id = None
-            
             self.timer_running = False
             self.is_paused = True
+            # Play abort sound for user cancellation
+            try:
+                self.play_sound("abort.wav")
+            except Exception:
+                pass
             print("Timer Paused")
 
         elif self.is_paused:
             # RESET
             self.reset_timer_state()
             self.display_label.config(text="00:00", fg="black")
+            try:
+                self.play_sound("abort.wav")
+            except Exception:
+                pass
             print("Timer Reset")
 
     def handle_setup_btn(self):
@@ -177,7 +215,10 @@ class GameTimerApp:
         if count > 0:
             # We treat countdown as 'running' so ESC can cancel it
             self.timer_running = True 
-            self.display_label.config(text=str(count))
+            # Color mapping for each countdown number
+            color_map = {3: "purple", 2: "maroon", 1: "red"}
+            color = color_map.get(count, "black")
+            self.display_label.config(text=str(count), fg=color, font=self.countdown_font)
             self.timer_id = self.root.after(1000, lambda: self.run_pre_countdown(count - 1))
         else:
             if self.timer_running: 
@@ -185,7 +226,12 @@ class GameTimerApp:
 
     def start_match_timer(self):
         self.time_left = 150
+        # Reset font back to default and set match color
+        self.display_label.config(font=self.default_font)
         self.update_display_color("green")
+        # Reset warning flag and play start sound
+        self.warning_played = False
+        self.play_sound("start.wav")
         self.timer_running = True
         self.update_timer()
 
@@ -201,6 +247,13 @@ class GameTimerApp:
             # Red alert logic for Match
             if self.current_mode == "MATCH" and self.time_left <= 10 and self.time_left > 0:
                 self.update_display_color("red")
+                # Play warning once when reaching 10 seconds
+                if self.time_left == 10 and not self.warning_played:
+                    try:
+                        self.play_sound("warning.wav")
+                    except Exception:
+                        pass
+                    self.warning_played = True
             
             self.time_left -= 1
             self.timer_id = self.root.after(1000, self.update_timer)
@@ -208,6 +261,10 @@ class GameTimerApp:
         elif self.timer_running and self.time_left < 0:
             self.timer_running = False
             self.display_label.config(text="00:00")
+            try:
+                self.play_sound("end.wav")
+            except Exception:
+                pass
 
 if __name__ == "__main__":
     root = tk.Tk()
