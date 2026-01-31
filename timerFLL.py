@@ -107,24 +107,24 @@ class GameTimerApp:
         self.lower_right_label.grid(row=1, column=2, sticky="se", padx=20, pady=20)
         self.load_image_to_label("FLL-RGB_Challenge-horiz-stacked-full-color.png", self.lower_right_label, max_width=300)
 
-    def load_image(self):
-        """Loads and resizes the image."""
-        filename = "fll_unearthed_1240x860.jpg"
+    def load_image_to_label(self, filename, label_widget, max_width=200):
+        """Loads and resizes an image to fit a label."""
         if os.path.exists(filename):
             try:
                 original_image = Image.open(filename)
-                # Slightly larger image for fullscreen
-                base_width = 300 
+                base_width = max_width
                 w_percent = (base_width / float(original_image.size[0]))
                 h_size = int((float(original_image.size[1]) * float(w_percent)))
                 resized_image = original_image.resize((base_width, h_size), Image.Resampling.LANCZOS)
-                self.photo = ImageTk.PhotoImage(resized_image)
-                self.image_label.config(image=self.photo)
+                photo = ImageTk.PhotoImage(resized_image)
+                label_widget.config(image=photo)
+                # Store a reference to prevent garbage collection
+                label_widget.image = photo
             except Exception as e:
-                print(f"Error loading image: {e}")
-                self.image_label.config(text="[Image Error]", fg="red")
+                print(f"Error loading image {filename}: {e}")
+                label_widget.config(text=f"[{filename} Error]", fg="red")
         else:
-            self.image_label.config(text="[Image Not Found]", fg="grey")
+            label_widget.config(text=f"[{filename} Not Found]", fg="grey")
 
     def play_sound(self, filename):
         """Plays a wav file asynchronously if available."""
